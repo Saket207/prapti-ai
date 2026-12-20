@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX = 5 * 1024 * 1024;
@@ -15,7 +15,7 @@ interface Props {
 export function PhotoPicker({ label, hint, photo, onPhoto }: Props) {
   const [over, setOver] = useState(false);
   const [problem, setProblem] = useState("");
-  const [preview, setPreview] = useState("");
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : ""), [photo]);
 
   useEffect(() => () => URL.revokeObjectURL(preview), [preview]);
 
@@ -24,7 +24,6 @@ export function PhotoPicker({ label, hint, photo, onPhoto }: Props) {
     if (!TYPES.includes(file.type)) return setProblem("Please use a JPG, PNG or WebP photo.");
     if (file.size > MAX) return setProblem("This photo is larger than 5 MB.");
     setProblem("");
-    setPreview(URL.createObjectURL(file));
     onPhoto(file);
   };
 
@@ -32,7 +31,7 @@ export function PhotoPicker({ label, hint, photo, onPhoto }: Props) {
     <div className="field">
       <label htmlFor="photo">{label}</label>
       <div className="drop" data-over={over} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>
-        {photo && preview ? (
+        {preview ? (
           <img src={preview} alt="Your photo" />
         ) : (
           <div>
