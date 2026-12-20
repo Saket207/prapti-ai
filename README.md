@@ -45,7 +45,7 @@ Prapti answers both. It compares every lost report with every open found item, a
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Rahul finds a bag<br>and adds one photo"] --> B["Prapti hides faces,<br>text and barcodes"]
     B --> C["Rahul writes a question<br>only the owner can answer"]
     D["Ananya lost a bag.<br>She adds a photo or a few words"] --> E["The model compares<br>photo, words, place and time"]
