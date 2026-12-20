@@ -1,17 +1,16 @@
-/**
- * Prapti-AI Typed API Client
- * Connects Next.js Frontend with the FastAPI Backend (docs/api-contract.md)
- */
+/** Every call to the Prapti server. See docs/api.md. */
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { currentToken } from "./session";
 
-export type ItemKind = "lost" | "found";
-export type ItemStatus = "lost" | "found" | "matched" | "returned";
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+
+export type Kind = "lost" | "found";
+export type Status = "lost" | "found" | "matched" | "returned";
 
 export interface Item {
   id: string;
-  kind: ItemKind;
-  status: ItemStatus;
+  kind: Kind;
+  status: Status;
   description: string | null;
   category: string | null;
   color: string | null;
@@ -21,267 +20,60 @@ export interface Item {
   created_at: string;
 }
 
-export interface MatchBreakdown {
-  visual: number;
-  text: number;
-  location: number;
-  time: number;
-}
-
 export interface Match {
   found_item: Item;
   score: number;
-  breakdown: MatchBreakdown;
+  strong: boolean;
+  breakdown: { visual: number; text: number; location: number; time: number };
 }
 
-export interface LostItemCreatedResponse {
-  item: Item;
-  matches: Match[];
-}
-
-export interface ClaimInitiateResponse {
-  claim_id: string;
-  question: string;
-  attempts_left: number;
-}
-
-export interface ClaimVerifyResponse {
+export interface Claim {
+  id: string;
+  lost_item_id: string;
+  found_item_id: string;
   verified: boolean;
-  qr_token?: string;
-  attempts_left?: number;
+  returned: boolean;
+  qr_token: string | null;
 }
 
-export interface AdminStats {
-  by_status: Record<string, number>;
-  by_location: Array<{ location_id: string; lost: number; found: number }>;
-  by_category: Array<{ category: string; count: number }>;
+export interface Stats {
+  by_status: Record<Status, number>;
+  by_location: { location_id: string; lost: number; found: number }[];
+  by_category: { category: string; count: number }[];
   return_rate: number;
 }
 
-/**
- * Helper to build auth headers
- */
-function getHeaders(token?: string, isJson = true): HeadersInit {
+async function call<T>(path: string, options: { json?: object; form?: FormData } = {}): Promise<T> {
+  const token = await currentToken();
   const headers: Record<string, string> = {};
-  if (isJson) {
-    headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (options.json) headers["Content-Type"] = "application/json";
+  const body = options.form ?? (options.json ? JSON.stringify(options.json) : undefined);
+
+  let answer: Response;
+  try {
+    answer = await fetch(API_URL + path, { method: body ? "POST" : "GET", headers, body });
+  } catch {
+    throw new Error("We can't reach the Prapti server. Please check your internet and try again in a minute.");
   }
-  // Fallback to dev test token in development if none supplied
-  const effectiveToken = token || (process.env.NODE_ENV !== "production" ? "dev-test-student-token" : "");
-  if (effectiveToken) {
-    headers["Authorization"] = `Bearer ${effectiveToken}`;
-  }
-  return headers;
+  const data = await answer.json().catch(() => null);
+  if (!answer.ok) throw new Error(data?.detail || "Something went wrong. Please try again.");
+  return data as T;
 }
 
-/**
- * Health check probe
- */
-export async function getHealth(): Promise<{ status: string; uptime_seconds?: number }> {
-  const res = await fetch(`${API_BASE_URL}/health`);
-  if (!res.ok) throw new Error(`Health check failed: ${res.statusText}`);
-  return res.json();
-}
-
-/**
- * Report a found item (Multipart form data: photo, location_id, secret_question, secret_answer)
- */
-export async function reportFoundItem(formData: FormData, token?: string): Promise<Item> {
-  const res = await fetch(`${API_BASE_URL}/items/found`, {
-    method: "POST",
-    headers: getHeaders(token, false),
-    body: formData,
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to report found item");
-  }
-  return res.json();
-}
-
-/**
- * Report a lost item (Multipart form data: photo?, description?, location_id, event_time?)
- */
-export async function reportLostItem(formData: FormData, token?: string): Promise<LostItemCreatedResponse> {
-  const res = await fetch(`${API_BASE_URL}/items/lost`, {
-    method: "POST",
-    headers: getHeaders(token, false),
-    body: formData,
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to report lost item");
-  }
-  return res.json();
-}
-
-/**
- * Get items reported by the current student
- */
-export async function getMyItems(token?: string): Promise<Item[]> {
-  const res = await fetch(`${API_BASE_URL}/items/mine`, {
-    method: "GET",
-    headers: getHeaders(token),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to fetch student items");
-  }
-  return res.json();
-}
-
-/**
- * Get top AI candidate matches for a lost report
- */
-export async function getMatchesForLostItem(lostId: string, token?: string): Promise<Match[]> {
-  const res = await fetch(`${API_BASE_URL}/matches/${lostId}`, {
-    method: "GET",
-    headers: getHeaders(token),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to fetch candidate matches");
-  }
-  const data = await res.json();
-  return data.matches || [];
-}
-
-/**
- * Initiate an ownership claim to retrieve the secret question
- */
-export async function initiateClaim(lostItemId: string, foundItemId: string, token?: string): Promise<ClaimInitiateResponse> {
-  const res = await fetch(`${API_BASE_URL}/claims`, {
-    method: "POST",
-    headers: getHeaders(token),
-    body: JSON.stringify({ lost_item_id: lostItemId, found_item_id: foundItemId }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to initiate claim");
-  }
-  return res.json();
-}
-
-/**
- * Verify secret answer for a claim
- */
-export async function verifyClaimAnswer(claimId: string, answer: string, token?: string): Promise<ClaimVerifyResponse> {
-  const res = await fetch(`${API_BASE_URL}/claims/${claimId}/verify`, {
-    method: "POST",
-    headers: getHeaders(token),
-    body: JSON.stringify({ answer }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Verification error");
-  }
-  return res.json();
-}
-
-/**
- * Confirm QR handover
- */
-export async function confirmHandover(qrToken: string, token?: string): Promise<{ status: string }> {
-  const res = await fetch(`${API_BASE_URL}/handover/confirm`, {
-    method: "POST",
-    headers: getHeaders(token),
-    body: JSON.stringify({ qr_token: qrToken }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to confirm handover");
-  }
-  return res.json();
-}
-
-/**
- * Fetch campus analytics (Admin)
- */
-export async function getAdminStats(token = "dev-test-admin-token"): Promise<AdminStats> {
-  const res = await fetch(`${API_BASE_URL}/admin/stats`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to fetch admin stats");
-  }
-  return res.json();
-}
-
-/**
- * List all items for campus security review (Admin)
- */
-export async function getAdminItems(
-  filters?: { status?: string; location_id?: string; kind?: string },
-  token = "dev-test-admin-token"
-): Promise<Item[]> {
-  const params = new URLSearchParams();
-  if (filters?.status) params.append("status", filters.status);
-  if (filters?.location_id) params.append("location_id", filters.location_id);
-  if (filters?.kind) params.append("kind", filters.kind);
-
-  const qs = params.toString() ? `?${params.toString()}` : "";
-  const res = await fetch(`${API_BASE_URL}/admin/items${qs}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to fetch admin items");
-  }
-  return res.json();
-}
-
-/**
- * Update an item's status with an audit note (Admin)
- */
-export async function updateAdminItemStatus(
-  itemId: string,
-  newStatus: ItemStatus,
-  note?: string,
-  token = "dev-test-admin-token"
-): Promise<Item> {
-  const res = await fetch(`${API_BASE_URL}/admin/items/${itemId}/status`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ status: newStatus, note: note || "Status updated by admin console" }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to update item status");
-  }
-  return res.json();
-}
-
-/**
- * Fetch temporary signed link to original unblurred photo for dispute resolution (Admin)
- */
-export async function getAdminOriginalPhotoUrl(
-  itemId: string,
-  token = "dev-test-admin-token"
-): Promise<string | null> {
-  const res = await fetch(`${API_BASE_URL}/admin/original/${itemId}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  if (res.status === 404) {
-    return null;
-  }
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || "Failed to retrieve original photo");
-  }
-  const data = await res.json();
-  return data.original_url || null;
-}
-
+export const api = {
+  reportLost: (form: FormData) => call<{ item: Item; matches: Match[] }>("/items/lost", { form }),
+  reportFound: (form: FormData) => call<Item>("/items/found", { form }),
+  myItems: () => call<Item[]>("/items/mine"),
+  myClaims: () => call<{ claims: Claim[] }>("/claims/mine").then((d) => d.claims),
+  matches: (lostId: string) => call<{ matches: Match[] }>(`/matches/${lostId}`).then((d) => d.matches),
+  startClaim: (lostId: string, foundId: string) =>
+    call<{ claim_id: string; question: string; attempts_left: number }>("/claims", { json: { lost_item_id: lostId, found_item_id: foundId } }),
+  answer: (claimId: string, answer: string) =>
+    call<{ verified: boolean; qr_token: string | null; attempts_left: number | null }>(`/claims/${claimId}/verify`, { json: { answer } }),
+  confirmHandover: (code: string) => call<{ status: Status; category: string | null }>("/handover/confirm", { json: { qr_token: code } }),
+  stats: () => call<Stats>("/admin/stats"),
+  allItems: (filter: string) => call<Item[]>(`/admin/items${filter}`),
+  changeStatus: (id: string, status: Status) => call<Item>(`/admin/items/${id}/status`, { json: { status, note: "Changed by the campus desk" } }),
+  originalPhoto: (id: string) => call<{ original_image_url: string }>(`/admin/original/${id}`).then((d) => d.original_image_url),
+};

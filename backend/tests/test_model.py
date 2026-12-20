@@ -74,6 +74,11 @@ def test_card_text_is_hidden():
     assert image[130:430].min() > 60  # the black letters are gone
 
 
+def test_barcode_on_a_card_is_found():
+    card = cv2.imread(str(ROOT / "frontend/public/privacy/before.webp"))
+    assert privacy.find_codes(card)
+
+
 def test_a_normal_photo_stays_the_same():
     _, faces, lines = privacy.hide_private_details((PHOTOS / "020_found.webp").read_bytes(), "bag")
     assert (faces, lines) == (0, 0)

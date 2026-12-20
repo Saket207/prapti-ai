@@ -7,7 +7,7 @@
   "words": "blue laptop bag with shoulder straps",
   "question": "What is tied to the zip?",
   "answer": "red ribbon",
-  "photo": "020_found.webp"
+  "photo": "backpack-back.webp"
  },
  {
   "kind": "found",
@@ -17,7 +17,7 @@
   "words": "black and orange headphone",
   "question": "What name is written inside the headband?",
   "answer": "Anu",
-  "photo": "034_found.webp"
+  "photo": "headphones-flat.webp"
  },
  {
   "kind": "found",
@@ -27,17 +27,17 @@
   "words": "watch with a brown belt",
   "question": "What is written on the back of the watch?",
   "answer": "Class of 2024",
-  "photo": "189_found.webp"
+  "photo": "watch.webp"
  },
  {
   "kind": "found",
   "by": "demo-desk",
   "place": "central_dining_canteen",
   "hours_ago": 9,
-  "words": "small brown card wallet with some cards inside",
+  "words": "small brown card wallet",
   "question": "Which bus pass is in the wallet?",
   "answer": "Banashankari",
-  "photo": "002_found.webp"
+  "photo": "card-holder.webp"
  },
  {
   "kind": "found",
@@ -47,7 +47,7 @@
   "words": "dark blue folding umbrella",
   "question": "What sticker is on the handle?",
   "answer": "a small star",
-  "photo": "065_found.webp"
+  "photo": "umbrella.webp"
  },
  {
   "kind": "found",
@@ -57,7 +57,7 @@
   "words": "pink sleeve glass water bottle",
   "question": "What is drawn on the cap?",
   "answer": "smiley",
-  "photo": "085_found.webp"
+  "photo": "bottle.webp"
  },
  {
   "kind": "found",
@@ -67,7 +67,7 @@
   "words": "tortoise frame goggles, thin gold arms",
   "question": "What colour is the case?",
   "answer": "green",
-  "photo": "052_found.webp"
+  "photo": "glasses.webp"
  },
  {
   "kind": "found",
@@ -77,7 +77,7 @@
   "words": "blue powerbank small",
   "question": "What initials are on the side?",
   "answer": "SK",
-  "photo": "101_found.webp"
+  "photo": "power-bank.webp"
  },
  {
   "kind": "found",
@@ -87,7 +87,7 @@
   "words": "violet wireless mouse with side buttons",
   "question": "What is missing under the mouse?",
   "answer": "battery cover",
-  "photo": "120_found.webp"
+  "photo": "mouse.webp"
  },
  {
   "kind": "found",
@@ -97,7 +97,7 @@
   "words": "plain black diary",
   "question": "What is the first word on page one?",
   "answer": "Roadmap",
-  "photo": "147_found.webp"
+  "photo": "notebook.webp"
  },
  {
   "kind": "found",
@@ -107,7 +107,7 @@
   "words": "blue baseball cap",
   "question": "What is the size on the label?",
   "answer": "M",
-  "photo": "170_found.webp"
+  "photo": "cap.webp"
  },
  {
   "kind": "found",
@@ -117,7 +117,7 @@
   "words": "black ink pen, premium",
   "question": "What is engraved on the clip?",
   "answer": "Amma",
-  "photo": "133_found.webp"
+  "photo": "pen.webp"
  },
  {
   "kind": "found",
@@ -127,7 +127,7 @@
   "words": "spiral planner with pineapple print",
   "question": "Which month has a folded page?",
   "answer": "March",
-  "photo": "145_found.webp"
+  "photo": "planner.webp"
  },
  {
   "kind": "found",
@@ -137,7 +137,7 @@
   "words": "wireless earbuds with case, black",
   "question": "Which side has a scratch?",
   "answer": "left",
-  "photo": "045_found.webp"
+  "photo": "earbuds.webp"
  },
  {
   "kind": "found",
@@ -147,7 +147,7 @@
   "words": "red leather backpack",
   "question": "What is in the front pocket?",
   "answer": "a blue key",
-  "photo": "028_found.webp",
+  "photo": "red-backpack.webp",
   "status": "returned"
  },
  {
@@ -156,7 +156,7 @@
   "place": "pc_sagar_auditorium",
   "hours_ago": 156,
   "words": "red backpack with tassel",
-  "photo": "028_lost.webp",
+  "photo": "red-backpack.webp",
   "status": "returned"
  },
  {

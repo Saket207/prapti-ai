@@ -1,0 +1,33 @@
+/* A matchbox: the sleeve slides up and shows the tray. */
+.mb { position: relative; display: block; aspect-ratio: 3 / 4; color: var(--t, var(--ink)); container-type: inline-size; text-decoration: none; }
+.mb-tray { position: absolute; inset: 1.5% 3%; border: var(--line); border-radius: 5px; background: #ecd9ac; box-shadow: inset 0 0 0 7px #f7ebcb, inset 0 12px 22px 4px rgb(80 50 10 / 0.35); display: flex; align-items: flex-end; transition: translate 0.55s var(--ease); }
+.mb-tray > * { width: 100%; min-height: 38%; padding: 4% 8% 8%; display: flex; flex-direction: column; justify-content: center; text-align: center; color: var(--ink); font-size: max(13px, 6cqw); font-weight: 600; line-height: 1.25; }
+.mb-sleeve { position: absolute; inset: 0; border: var(--line); border-radius: 5px; background: var(--c); overflow: hidden; display: flex; flex-direction: column; padding: 4.5% 4.5% 10.5%; transition: translate 0.55s var(--ease); box-shadow: 0 5px 0 rgb(29 21 48 / 0.9); }
+.mb-sleeve::after { content: ""; position: absolute; inset: auto 0 0; height: 7.5%; border-top: var(--line); background: radial-gradient(circle at 30% 40%, #8d4a35 0 1px, transparent 1.4px) 0 0 / 5px 5px, radial-gradient(circle, #2b1410 0 1px, transparent 1.4px) 2px 2px / 6px 6px, #5d2c20; }
+.mb-label { position: relative; flex: 1; min-height: 0; border: max(2px, 1cqw) solid var(--r); outline: max(1px, 0.5cqw) solid var(--r); outline-offset: max(2px, 1cqw); margin: 2.5cqw; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: repeating-conic-gradient(from 0deg at 50% 54%, color-mix(in srgb, var(--r) 34%, transparent) 0 7.5deg, transparent 0 15deg); }
+.mb-top, .mb-name { text-align: center; font-stretch: 78%; font-weight: 750; text-transform: uppercase; background: var(--c); line-height: 1.1; }
+.mb-top { font-size: max(10px, 5.4cqw); letter-spacing: 0.05em; padding: 2.6cqw 2cqw 1.6cqw; }
+.mb-name { font-family: var(--display); font-weight: 400; text-transform: none; font-size: max(13px, 9.6cqw); padding: 1.6cqw 2cqw 3cqw; border-top: max(2px, 1cqw) solid var(--r); }
+.mb-pic { position: relative; min-height: 0; padding: 4cqw; display: grid; place-items: center; }
+.mb-pic img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 2cqw 1.6cqw rgb(0 0 0 / 0.28)); }
+.mb-pic.is-photo { padding: 0; }
+.mb-pic.is-photo img { object-fit: cover; filter: none; position: absolute; inset: 0; }
+@media (hover: hover) {
+  .mb[data-opens]:hover { z-index: 3; }
+  .mb[data-opens]:hover .mb-sleeve { translate: 0 -19%; }
+  .mb[data-opens]:hover .mb-tray { translate: 0 19%; }
+}
+.mb[data-open="true"] .mb-sleeve { translate: 0 -19%; }
+.mb[data-open="true"] .mb-tray { translate: 0 19%; }
+.mb[data-open] { margin-block: 26%; }
+
+/* the stamp for good news */
+.stamp { display: inline-block; border: 4px solid currentColor; border-radius: 8px; padding: 6px 18px; color: var(--leaf); font: 400 2rem/1 var(--display); rotate: -8deg; animation: stamp 0.45s var(--ease) both; }
+@keyframes stamp { from { opacity: 0; scale: 2.2; } }
+
+/* a burning match while the model works */
+.strike { display: inline-grid; place-items: center; width: 120px; height: 120px; }
+.strike svg { width: 100%; height: 100%; overflow: visible; }
+.strike .flame { transform-origin: 50% 90%; transform-box: fill-box; animation: flame 0.5s ease-in-out infinite alternate; }
+.strike .flame:nth-of-type(2) { animation-duration: 0.36s; }
+@keyframes flame { from { scale: 0.92 1; rotate: -4deg; } to { scale: 1.06 1.12; rotate: 5deg; } }

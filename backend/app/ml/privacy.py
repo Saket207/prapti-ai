@@ -4,6 +4,7 @@ Hide private details before a photo becomes public.
 Faces: YuNet. Text: PP-OCR text detector. Both run on the CPU through OpenCV.
 Every face is hidden. Text is hidden on cards, wallets, phones and notebooks, and on any photo
 with a lot of text. A brand name on a bottle stays, because it helps the owner.
+On ID cards, barcodes and QR codes are hidden too, because they can hold a student number.
 
 If this step fails, we raise an error. The original photo must never become public by mistake.
 """
@@ -59,6 +60,17 @@ def find_text(image: np.ndarray) -> List[np.ndarray]:
     return [(np.array(b, np.float32) * (w / size[0], h / size[1])).astype(np.int32) for b in boxes]
 
 
+def find_codes(image: np.ndarray) -> List[np.ndarray]:
+    """Barcodes and QR codes. A barcode is an area with many strong lines in one direction."""
+    boxes: List[np.ndarray] = []
+    with _lock:
+        for detector in (cv2.QRCodeDetector(), cv2.barcode.BarcodeDetector()):
+            found, points = detector.detect(image)
+            if found and points is not None:
+                boxes += [np.array(p, np.int32).reshape(-1, 2) for p in points]
+    return boxes
+
+
 def hide_private_details(image_bytes: bytes, category: Optional[str] = None, quality: int = 86) -> Tuple[bytes, int, int]:
     """Returns the safe photo, the number of faces hidden and the number of text lines hidden."""
     image = cv2.cvtColor(np.array(open_photo(image_bytes)), cv2.COLOR_RGB2BGR)
@@ -77,6 +89,8 @@ def hide_private_details(image_bytes: bytes, category: Optional[str] = None, qua
     if not (category in _TEXT_TYPES or faces or len(lines) >= _MANY_LINES):
         lines = []
     for box in lines:
+        cv2.fillPoly(mask, [box], 255)
+    for box in find_codes(image) if category == "id_card" else []:
         cv2.fillPoly(mask, [box], 255)
 
     if mask.any():

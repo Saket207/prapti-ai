@@ -1,0 +1,192 @@
+[
+ {
+  "id": "backpack",
+  "words": "blue backpack, I use it for my laptop",
+  "place": "block_2_library",
+  "category": "bag",
+  "color": "blue",
+  "seconds": 0.08,
+  "compared": 14,
+  "top": [
+   {
+    "picture": "backpack-back",
+    "words": "blue laptop bag with shoulder straps",
+    "place": "block_2_library",
+    "score": 1.0,
+    "visual": 0.98,
+    "text": 0.99,
+    "strong": true
+   },
+   {
+    "picture": "power-bank",
+    "words": "blue powerbank small",
+    "place": "pc_sagar_auditorium",
+    "score": 0.01,
+    "visual": 0.09,
+    "text": 0.57,
+    "strong": false
+   },
+   {
+    "picture": "earbuds",
+    "words": "wireless earbuds with case, black",
+    "place": "block_19_computing_hub",
+    "score": 0.0,
+    "visual": 0.03,
+    "text": 0.02,
+    "strong": false
+   }
+  ]
+ },
+ {
+  "id": "headphones",
+  "words": "black headphones with orange circles",
+  "place": "block_19_computing_hub",
+  "category": "earphones",
+  "color": "black",
+  "seconds": 0.07,
+  "compared": 14,
+  "top": [
+   {
+    "picture": "headphones-flat",
+    "words": "black and orange headphone",
+    "place": "block_19_computing_hub",
+    "score": 1.0,
+    "visual": 0.99,
+    "text": 0.99,
+    "strong": true
+   },
+   {
+    "picture": "earbuds",
+    "words": "wireless earbuds with case, black",
+    "place": "block_19_computing_hub",
+    "score": 0.09,
+    "visual": 0.35,
+    "text": 0.02,
+    "strong": false
+   },
+   {
+    "picture": "backpack-back",
+    "words": "blue laptop bag with shoulder straps",
+    "place": "block_2_library",
+    "score": 0.0,
+    "visual": 0.0,
+    "text": 0.0,
+    "strong": false
+   }
+  ]
+ },
+ {
+  "id": "watch-front",
+  "words": "watch with brown leather strap, white dial",
+  "place": "indoor_gym_sports",
+  "category": "watch",
+  "color": "brown",
+  "seconds": 0.07,
+  "compared": 14,
+  "top": [
+   {
+    "picture": "watch",
+    "words": "watch with a brown belt",
+    "place": "indoor_gym_sports",
+    "score": 0.99,
+    "visual": 0.96,
+    "text": 0.99,
+    "strong": true
+   },
+   {
+    "picture": "backpack-back",
+    "words": "blue laptop bag with shoulder straps",
+    "place": "block_2_library",
+    "score": 0.0,
+    "visual": 0.0,
+    "text": 0.01,
+    "strong": false
+   },
+   {
+    "picture": "earbuds",
+    "words": "wireless earbuds with case, black",
+    "place": "block_19_computing_hub",
+    "score": 0.0,
+    "visual": 0.0,
+    "text": 0.01,
+    "strong": false
+   }
+  ]
+ },
+ {
+  "id": "cap",
+  "words": "navy blue cap",
+  "place": "parking_bays",
+  "category": "clothing",
+  "color": "navy",
+  "seconds": 0.07,
+  "compared": 14,
+  "top": [
+   {
+    "picture": "cap",
+    "words": "blue baseball cap",
+    "place": "parking_bays",
+    "score": 1.0,
+    "visual": 0.96,
+    "text": 0.99,
+    "strong": true
+   },
+   {
+    "picture": "backpack-back",
+    "words": "blue laptop bag with shoulder straps",
+    "place": "block_2_library",
+    "score": 0.01,
+    "visual": 0.05,
+    "text": 0.27,
+    "strong": false
+   },
+   {
+    "picture": "earbuds",
+    "words": "wireless earbuds with case, black",
+    "place": "block_19_computing_hub",
+    "score": 0.0,
+    "visual": 0.03,
+    "text": 0.02,
+    "strong": false
+   }
+  ]
+ },
+ {
+  "id": "bottle",
+  "words": "glass bottle with pink cover",
+  "place": "indoor_gym_sports",
+  "category": "bottle",
+  "color": "pink",
+  "seconds": 0.07,
+  "compared": 14,
+  "top": [
+   {
+    "picture": "bottle",
+    "words": "pink sleeve glass water bottle",
+    "place": "indoor_gym_sports",
+    "score": 0.99,
+    "visual": 0.97,
+    "text": 0.94,
+    "strong": true
+   },
+   {
+    "picture": "backpack-back",
+    "words": "blue laptop bag with shoulder straps",
+    "place": "block_2_library",
+    "score": 0.0,
+    "visual": 0.01,
+    "text": 0.0,
+    "strong": false
+   },
+   {
+    "picture": "earbuds",
+    "words": "wireless earbuds with case, black",
+    "place": "block_19_computing_hub",
+    "score": 0.0,
+    "visual": 0.01,
+    "text": 0.02,
+    "strong": false
+   }
+  ]
+ }
+]
