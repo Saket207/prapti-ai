@@ -1,0 +1,53 @@
+{
+  "items": 116,
+  "comparisons": 13456,
+  "cases": {
+    "photo and words": {
+      "right_item_first": 0.793,
+      "right_item_in_top_3": 0.974,
+      "right_item_shown": 0.948,
+      "when_item_is_not_there_something_is_shown": 0.819,
+      "when_item_is_not_there_strong_alert": 0.259
+    },
+    "words only": {
+      "right_item_first": 0.759,
+      "right_item_in_top_3": 0.957,
+      "right_item_shown": 0.931,
+      "when_item_is_not_there_something_is_shown": 0.793,
+      "when_item_is_not_there_strong_alert": 0.216
+    },
+    "photo only": {
+      "right_item_first": 0.716,
+      "right_item_in_top_3": 0.957,
+      "right_item_shown": 0.94,
+      "when_item_is_not_there_something_is_shown": 0.836,
+      "when_item_is_not_there_strong_alert": 0.302
+    },
+    "photo and words, finder wrote nothing": {
+      "right_item_first": 0.681,
+      "right_item_in_top_3": 0.888,
+      "right_item_shown": 0.853,
+      "when_item_is_not_there_something_is_shown": 0.862,
+      "when_item_is_not_there_strong_alert": 0.155
+    },
+    "words only, finder wrote nothing": {
+      "right_item_first": 0.664,
+      "right_item_in_top_3": 0.897,
+      "right_item_shown": 0.879,
+      "when_item_is_not_there_something_is_shown": 0.888,
+      "when_item_is_not_there_strong_alert": 0.147
+    },
+    "photo only, finder wrote nothing": {
+      "right_item_first": 0.517,
+      "right_item_in_top_3": 0.759,
+      "right_item_shown": 0.698,
+      "when_item_is_not_there_something_is_shown": 0.836,
+      "when_item_is_not_there_strong_alert": 0.121
+    }
+  },
+  "item_type": {
+    "from_photo": 0.879,
+    "from_words": 0.974,
+    "from_both": 0.966
+  }
+}
