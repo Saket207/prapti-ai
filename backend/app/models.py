@@ -54,6 +54,7 @@ class MatchBreakdown(BaseModel):
 class MatchResponse(BaseModel):
     found_item: ItemResponse
     score: float = Field(..., ge=0.0, le=1.0, description="Composite weighted match score")
+    strong: bool = Field(False, description="Strong enough to send an alert")
     breakdown: MatchBreakdown
 
 
@@ -97,6 +98,8 @@ class ClaimSummary(BaseModel):
     found_item_id: UUID
     score: Optional[float] = None
     verified: bool
+    returned: bool = False
+    qr_token: Optional[str] = None
     created_at: datetime
 
 
@@ -114,6 +117,7 @@ class HandoverConfirmRequest(BaseModel):
 
 class HandoverConfirmResponse(BaseModel):
     status: ItemStatus = ItemStatus.RETURNED
+    category: Optional[str] = None
 
 
 # ==========================================

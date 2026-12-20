@@ -1,48 +1,28 @@
-from typing import Optional, Any
+"""The database client. In demo mode it is a small copy that lives in memory."""
+
+from functools import lru_cache
+from typing import Any, Optional
+
 from app.config import settings
 
-try:
-    from supabase import create_client, Client
-except (ImportError, AttributeError):
-    create_client = None  # type: ignore
-    Client = Any  # type: ignore
 
+@lru_cache(maxsize=1)
+def get_supabase_admin() -> Any:
+    """The service key can read and write everything, so it stays on the server."""
+    if settings.DEMO_MODE:
+        from app.demo.store import DemoClient
 
-_admin_client: Optional[Client] = None
+        return DemoClient()
 
+    if not settings.SUPABASE_URL or not settings.SUPABASE_SERVICE_KEY:
+        raise RuntimeError("Add SUPABASE_URL and SUPABASE_SERVICE_KEY to .env, or set DEMO_MODE=true.")
+    from supabase import create_client
 
-def get_supabase_admin() -> Client:
-    """
-    Returns a singleton Supabase client using the SERVICE_ROLE key.
-    This client bypasses Row Level Security (RLS) and is used exclusively
-    by the backend for database mutations, secrets verification, and storage operations.
-    """
-    global _admin_client
-    if _admin_client is None:
-        if create_client is None:
-            raise RuntimeError(
-                "The 'supabase' Python package is not installed. Please run: pip install -r backend/requirements.txt"
-            )
-        _admin_client = create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_KEY)
-    return _admin_client
-
-
-def get_supabase_user_client(access_token: str) -> Client:
-    """
-    Returns a Supabase client configured with a specific user's JWT access token.
-    Useful for verifying caller identity or performing actions within the caller's RLS scope.
-    """
-    client = create_client(settings.SUPABASE_URL, settings.SUPABASE_ANON_KEY)
-    client.postgrest.auth(access_token)
-    return client
+    return create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_KEY)
 
 
 def build_blurred_public_url(supabase_url: Any, path: Optional[str]) -> Optional[str]:
-    """
-    Constructs the canonical public URL for an image in the 'blurred' Supabase storage bucket.
-    """
+    """The public address of the safe photo. The original photo has no public address."""
     if not path or not path.strip():
         return None
-    clean_path = path.strip().lstrip("/")
-    base = str(supabase_url).rstrip("/")
-    return f"{base}/storage/v1/object/public/blurred/{clean_path}"
+    return f"{str(supabase_url).rstrip('/')}/storage/v1/object/public/blurred/{path.strip().lstrip('/')}"

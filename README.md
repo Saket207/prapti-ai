@@ -1,502 +1,298 @@
-# Prapti-AI 🔎
+<p align="center">
+  <img src="docs/logo.svg" width="84" alt="">
+</p>
 
-> **Smart Campus Lost & Found System, powered by Multimodal AI & Privacy Redaction**  
-> *Developed for Dayananda Sagar College of Engineering (DSCE), Bengaluru*  
-> *Prapti* (प्राप्ति) is Sanskrit for *"getting back, obtaining, recovery"*.
+<h1 align="center">Prapti</h1>
 
----
+<p align="center">
+  <b>Lost it on campus? Let's find its match.</b><br>
+  A lost and found website for Dayananda Sagar College of Engineering, Bengaluru.<br>
+  It matches items by photo and by words, hides private details, and checks who the real owner is.
+</p>
 
-![FastAPI](https://img.shields.io/badge/Backend-FastAPI_0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Next.js](https://img.shields.io/badge/Frontend-Next.js_16-000000?style=for-the-badge&logo=next.js&logoColor=white)
-![PyTorch](https://img.shields.io/badge/AI_Engine-PyTorch_&_CLIP-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![OpenCV](https://img.shields.io/badge/Computer_Vision-OpenCV_Privacy_Blur-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-![Supabase](https://img.shields.io/badge/Database-Supabase_pgvector-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Brevo](https://img.shields.io/badge/Notifications-Brevo_SMTP-0B996F?style=for-the-badge&logo=mailgun&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/UI_Styling-Tailwind_CSS_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+<p align="center">
+  <a href="https://github.com/Saket207/prapti-ai/actions/workflows/tests.yml"><img src="https://github.com/Saket207/prapti-ai/actions/workflows/tests.yml/badge.svg?branch=redesign" alt="Tests"></a>
+</p>
 
----
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/Saket207/prapti-ai@redesign/docs/demo.mp4"><img src="docs/demo-poster.jpg" width="860" alt="Watch the two minute demo video"></a><br>
+  <b><a href="https://cdn.jsdelivr.net/gh/Saket207/prapti-ai@redesign/docs/demo.mp4">Watch the 2 minute demo, with sound</a></b>
+</p>
 
-## Table of Contents
-- [1. Problem Statement & Objectives](#1-problem-statement--objectives)
-- [2. System Architecture](#2-system-architecture)
-- [3. Feature Matrix (Completed vs Planned)](#3-feature-matrix-completed-vs-planned)
-- [4. Technology Stack](#4-technology-stack)
-- [5. Repository Structure](#5-repository-structure)
-- [6. Setup Prerequisites](#6-setup-prerequisites)
-- [7. Fresh Clone Installation & Setup](#7-fresh-clone-installation--setup)
-- [8. Running the Backend Service](#8-running-the-backend-service)
-- [9. Running the Frontend Application](#9-running-the-frontend-application)
-- [10. Database Architecture & Storage Vault](#10-database-architecture--storage-vault)
-- [11. Multimodal AI & Privacy Pipeline](#11-multimodal-ai--privacy-pipeline)
-- [12. Cloud Deployment & Cloudflare Status](#12-cloud-deployment--cloudflare-status)
-- [13. Verified API Contract & Examples](#13-verified-api-contract--examples)
-- [14. Testing & Verification Suite](#14-testing--verification-suite)
-- [15. Troubleshooting & Common Pitfalls](#15-troubleshooting--common-pitfalls)
-- [16. Team Responsibilities & Handover Matrix](#16-team-responsibilities--handover-matrix)
-- [17. Developer Handover Instructions](#17-developer-handover-instructions)
-- [18. Credits & Acknowledgements](#18-credits--acknowledgements)
+**Prapti** (प्राप्ति) means "getting back" in Sanskrit.
 
----
+- [The problem](#the-problem)
+- [How it works](#how-it-works)
+- [What you see](#what-you-see)
+- [How accurate is it?](#how-accurate-is-it)
+- [How the matching works](#how-the-matching-works)
+- [Privacy and safety](#privacy-and-safety)
+- [Run it on your computer](#run-it-on-your-computer)
+- [Use real accounts and data](#use-real-accounts-and-data)
+- [Folders](#folders)
+- [Tests](#tests)
+- [What it can't do yet](#what-it-cant-do-yet)
+- [Credits](#credits)
 
-## 1. Problem Statement & Objectives
+## The problem
 
-### The Problem
-On university campuses like **Dayananda Sagar College of Engineering (DSCE)** with thousands of daily students across multiple engineering blocks, libraries, and food courts, lost belongings (wallets, keys, ID cards, phones, headphones) are typically reported on informal WhatsApp groups or student Discord channels. 
+A student loses a bag and writes in a group chat. Ten minutes later the message is gone under fifty others. The person who found the bag never sees it.
 
-These posts get buried in minutes, have no standardized location metadata, expose students' personal identity or sensitive ID cards to the entire campus, and suffer from high rates of false ownership claims.
+Even when they do meet, two questions stay open. Is this the real owner? And should a photo of someone's ID card be in a public chat?
 
-### Our Solution
-Prapti-AI replaces chaotic chat groups with an automated, privacy-first campus recovery portal:
-1. **Automated Multimodal Matching**: Translates photos and descriptions into 512-dimensional vector embeddings using OpenAI's CLIP architecture (`clip-ViT-B-32`) to detect matches regardless of phrasing.
-2. **Automated Facial & ID Card Redaction**: OpenCV with CLAHE adaptive equalization automatically detects faces and student ID numbers, blurring them heavily before images are saved to public cloud storage.
-3. **Anti-Theft Secret Challenge**: A finder sets a secret question (e.g., *"What is written on the inner keychain tag?"*). Claimants must correctly answer the question (maximum 3 attempts) before claiming.
-4. **Single-Use Cryptographic Handover**: Verified claims issue a cryptographic QR token (`prapti_...`) that the finder scans in person to confirm exchange and close the record.
-5. **Real-Time Institutional Notifications**: Event-driven emails sent via Brevo deliver match alerts and handover passes directly to students' inboxes.
+Prapti answers both. It compares every lost report with every open found item, and it gives an item back only after the owner proves it is theirs.
 
----
-
-## 2. System Architecture
+## How it works
 
 ```mermaid
 flowchart TD
-    subgraph ClientLayer ["Client Layer: Next.js 16 + Tailwind CSS"]
-        A1["Student Portal: /lost, /found"]
-        A2["Belongings Manager: /items"]
-        A3["Admin Security Dashboard: /admin"]
-    end
-
-    subgraph APILayer ["FastAPI Backend: Port 8000"]
-        B1["Items Router: /items"]
-        B2["Matches Router: /matches"]
-        B3["Claims Router: /claims"]
-        B4["Admin Router: /admin"]
-        B5["Auth Guard & RBAC: JWT"]
-    end
-
-    subgraph AIEngine ["Multimodal AI & Vision Pipeline"]
-        C1["OpenCV Privacy Blur: Faces & ID Strips"]
-        C2["CLIP Embedder: 512-dim Image & Text"]
-        C3["Zero-Shot Tagging: Category & Color"]
-        C4["4-Factor Scoring Engine & Category Gating"]
-    end
-
-    subgraph DataCloud ["Supabase Managed Cloud"]
-        D1[("PostgreSQL with pgvector")]
-        D2["Private Storage Bucket: originals"]
-        D3["Public Storage Bucket: blurred"]
-        D4["Row-Level Security Engine"]
-    end
-
-    subgraph NotificationLayer ["Brevo Notification Service"]
-        E1["SMTP Relay: smtp-relay.brevo.com"]
-        E2["Official DSCE College HTML Template"]
-    end
-
-    A1 -->|Submit Reports| B1
-    A2 -->|Query Matches| B2
-    A2 -->|Submit Secret Answers| B3
-    A3 -->|Manage Audits & Overrides| B4
-    B1 --> B5
-    B2 --> B5
-    B3 --> B5
-    B4 --> B5
-
-    B1 -->|Raw Image Upload| C1
-    C1 -->|Blurred Photo| D3
-    C1 -->|Raw Photo| D2
-    B1 -->|Generate Embeddings| C2
-    C2 --> C3
-    B1 -->|Score Candidates| C4
-    B2 -->|Score Candidates| C4
-    C4 -->|Read Vectors & Compute Cosine| D1
-
-    B1 -->|Notify Match Found| E1
-    B3 -->|Notify Handover Ready| E1
-    E1 --> E2
+    A["Rahul finds a bag<br>and adds one photo"] --> B["Prapti hides faces,<br>text and barcodes"]
+    B --> C["Rahul writes a question<br>only the owner can answer"]
+    D["Ananya lost a bag.<br>She adds a photo or a few words"] --> E["The model compares<br>photo, words, place and time"]
+    C --> E
+    E --> F["Ananya sees up to<br>three matches"]
+    F --> G{"Is her answer<br>right?"}
+    G -- "Yes" --> H["She gets a<br>handover code"]
+    G -- "Wrong 3 times" --> I["Campus desk"]
+    H --> J["They meet. Rahul types<br>the code. Item returned"]
 ```
 
----
+1. **Report.** The finder adds a photo, a place and a secret question, for example "What is tied to the zip?". The owner adds an old photo, or a few words, or both.
+2. **Match.** The owner sees up to three matches at once. If nothing is there yet, Prapti keeps the report open and sends an email when a strong match arrives.
+3. **Prove it.** The owner answers the finder's question. There are three tries for each item.
+4. **Meet.** The owner gets a code like `K7QM-4TXA`, also as a QR code. The finder types it in when the item is handed over, and both reports close.
 
-## 3. Feature Matrix (Completed vs Planned)
+Ananya and Rahul are invented people. The demo items are samples.
 
-### ✅ Completed & Fully Verified Features
-* **Multipart Found Item Reporting (`POST /items/found`)**: Full upload pipeline with OpenCV privacy masking, dual-bucket storage, CLIP embeddings, and secret challenge creation.
-* **Lost Item Reporting with Instant Scoring (`POST /items/lost`)**: Instant candidate matching using 4-factor scoring (visual 35%, text 35%, location 20%, time 10%).
-* **Anti-Theft Secret Verification (`POST /claims/{id}/verify`)**: 3-attempt brute-force protection with permanent lockouts.
-* **Single-Use Handover Pass (`POST /handover/confirm`)**: Cryptographic QR token generation and authorization-verified status transitions to `returned`.
-* **Campus Admin Module (`backend/app/routes/admin.py`)**: Hotspot spatial analytics, category breakdowns, manual status overrides with audit notes, and 60-second temporary signed URLs for private photos.
-* **Empirical AI Benchmarking (`backend/tests/benchmark_accuracy.py`)**: 2,500 pairwise tests demonstrating **96.12% accuracy**, **98.00% recall**, and **96.08% specificity**.
-* **Modern Next.js 16 Web Application (`frontend/`)**: Responsive dark glassmorphism interface across all 5 portals (`/`, `/lost`, `/found`, `/items`, `/admin`).
-* **Brevo Transactional Email Engine (`notifications/`)**: Real-time institutional alerts using the official DSCE base template with bulletproof Outlook/mobile VML buttons.
+## What you see
 
-### ⏳ Planned Features (Handover to Teammates)
-* **Cloud Containerization & Hosting (Person 3)**: Dockerfile containerization of FastAPI backend for Hugging Face Spaces, and deployment of Next.js frontend to Vercel.
-* **GitHub Actions CI/CD (Person 3)**: Automated deploy workflow (`deploy-ai-service.yml`) and keep-awake pinger (`keep-awake.yml`).
-* **Campus Ground-Truth Dataset (Person 2)**: Collection of 50+ real lost/found incidents in `data/ground_truth.csv` and `data/seed_items.json`.
-* **Technical Paper & Ethics Analysis (Person 2)**: Final writeups in `docs/technical.md` and `docs/privacy-ethics.md`.
+| Home page with a scroll story | A match, found from two different photos |
+|---|---|
+| ![Home page](docs/screens/home.webp) | ![A match](docs/screens/match.webp) |
+| **The test results, one matchstick for each item** | **Private details, before and after** |
+| ![Test results](docs/screens/results.webp) | ![Privacy](docs/screens/privacy.webp) |
+| **The campus desk** | **The 14 places on campus** |
+| ![Campus desk](docs/screens/desk.webp) | ![Campus](docs/screens/campus.webp) |
 
----
+Every item is drawn as an old Indian matchbox label, because Prapti finds its *match*. The colours come from the rainbow wall on the campus. The website works on phones, with a keyboard, and with animations turned off.
 
-## 4. Technology Stack
+## How accurate is it?
 
-| Layer | Technology | Version | Purpose in Prapti-AI |
-| :--- | :--- | :--- | :--- |
-| **Frontend Framework** | Next.js (App Router) | `16.4.2` | Server and client UI components with Turbopack compilation |
-| **UI Library** | React | `19.3.0` | Declarative UI state management and interactive modals |
-| **CSS & Styling** | Tailwind CSS | `v4.0` | Custom dark-mode glassmorphic theme with DSCE brand colors |
-| **Backend Framework**| FastAPI | `0.115.0+` | Asynchronous REST API service with auto-generated Swagger OpenAPI |
-| **ASGI Server** | Uvicorn | `0.32.0+` | High-performance asynchronous HTTP server |
-| **Multimodal AI** | `sentence-transformers` | `3.0.0+` | Singleton `clip-ViT-B-32` model generating 512-dim vectors |
-| **Computer Vision** | OpenCV Headless | `4.8.0+` | CLAHE histogram equalization, face detection, and ID card redaction |
-| **Database & Auth** | Supabase | `2.10.0+` | Managed PostgreSQL, `pgvector(512)`, RLS, and secure image buckets |
-| **Email Service** | Brevo SMTP Relay | Port `587` | Transactional email delivery with official college HTML templates |
+We took 116 real products. Each one has two different photos: one for the owner, one for the finder. Then we asked Prapti to find each lost item among all 116 found items.
 
----
+| The owner gives | Right item is first | Right item is in the top 3 |
+|---|---|---|
+| **Photo and words** | **79%** | **97%** |
+| Words only | 76% | 96% |
+| Photo only | 72% | 96% |
+| Photo and words, but the finder wrote nothing | 68% | 89% |
+| Photo only, and the finder wrote nothing | 52% | 76% |
 
-## 5. Repository Structure
+The first version of Prapti, on the same test with photo and words: **32%** first and **55%** in the top 3.
 
-```text
-Prapti-ai/
-├── .env                       # Local secrets (gitignored; Supabase & Brevo credentials)
-├── .env.example               # Sanitized template with safe dummy placeholders
-├── CHANGELOG_AI.md            # App Update & chronological task audit log
-├── HANDOVER_TO_CLAUDE.md      # Catalogue AI Handover & ML pipeline guide
-├── PROJECT_STATUS.md          # Cloud Project Status & deployment architecture
-├── README.md                  # This main developer & project guide
-│
-├── backend/                   # FastAPI backend service
-│   ├── app/
-│   │   ├── auth.py            # Supabase JWT validator & require_admin guard
-│   │   ├── config.py          # Pydantic Settings configuration loader
-│   │   ├── db.py              # Supabase admin client & build_blurred_public_url
-│   │   ├── main.py            # FastAPI entry point, CORS, lifespan, router mounts
-│   │   ├── models.py          # Strongly-typed Pydantic request/response schemas
-│   │   ├── ml/
-│   │   │   ├── clip.py        # Singleton CLIP 512-dim embedder & zero-shot classifier
-│   │   │   ├── privacy_blur.py# OpenCV face & ID card Gaussian redaction
-│   │   │   └── scoring.py     # 4-factor scoring engine with category gating
-│   │   └── routes/
-│   │       ├── admin.py       # Hotspot analytics, status overrides, 60s signed vault URLs
-│   │       ├── claims.py      # Secret verification & physical handover confirmation
-│   │       ├── items.py       # Lost & found reporting endpoints
-│   │       └── matches.py     # Candidate match retrieval endpoint
-│   ├── requirements.txt       # Python dependencies manifest
-│   └── tests/
-│       ├── benchmark_accuracy.py  # 2,500-pair empirical AI accuracy test harness
-│       ├── test_admin.py          # Admin endpoints and RBAC security tests
-│       ├── test_ml_and_matching.py# Multimodal CLIP and scoring unit tests
-│       └── test_notifications.py  # Brevo email notification unit tests
-│
-├── frontend/                  # Next.js 16 Web Application
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── admin/page.tsx # Campus Security Analytics dashboard
-│   │   │   ├── found/page.tsx # Report found item with live image preview & secret setup
-│   │   │   ├── items/page.tsx # My belongings management, match drawer & QR handover
-│   │   │   ├── lost/page.tsx  # Report lost item with instant AI match breakdown
-│   │   │   ├── layout.tsx     # Root HTML layout with DSCE branding & dark theme
-│   │   │   ├── page.tsx       # Landing page with hero CTAs and architecture pillars
-│   │   │   └── globals.css    # Tailwind CSS v4 styling & color definitions
-│   │   ├── components/
-│   │   │   ├── ImageUpload.tsx# Drag-and-drop file upload with preview
-│   │   │   ├── MatchCard.tsx  # AI candidate display with percentage score bars
-│   │   │   ├── Modal.tsx      # Accessible popups for verification & photo inspection
-│   │   │   └── Navbar.tsx     # Glassmorphic header with live backend status badge
-│   │   ├── data/
-│   │   │   └── campus_locations.json # Frontend copy for bundling
-│   │   └── lib/
-│   │       └── api.ts         # Strongly-typed API client matching backend models
-│   ├── package.json           # Frontend dependencies manifest
-│   └── tsconfig.json          # TypeScript compiler configuration
-│
-├── notifications/             # Notification subsystem
-│   ├── email_sender.py        # Brevo SMTP relay & REST API dispatcher with fallback
-│   └── notify.py              # Central notification router with official DSCE HTML template
-│
-├── shared/
-│   └── campus_locations.json  # 14 authentic Dayananda Sagar College of Engineering locations
-│
-├── supabase/
-│   ├── schema.sql             # 5 tables, pgvector(512), triggers, and storage buckets
-│   └── rls.sql                # Row-Level Security policies restricting frontend mutations
-│
-├── data/                      # Evaluation datasets (Person 2 Handover)
-│   ├── ground_truth.csv       # Campus benchmark dataset placeholder
-│   └── seed_items.json        # Demo seed items placeholder
-│
-└── docs/                      # Technical reports & presentation (Person 2 Handover)
-    ├── api-contract.md        # Frozen API Contract specification (owner: Person 1)
-    ├── privacy-ethics.md      # Ethics and privacy paper placeholder
-    ├── technical.md           # Architecture paper placeholder
-    └── presentation/          # Pitch deck & slides directory
+| Other checks | Before | Now |
+|---|---|---|
+| Item type from the photo | 80% | 88% |
+| Item type from photo and words | not measured | 97% |
+
+**Please read these numbers with care.**
+
+- The test is small, and it uses product photos. Real photos from a dark corridor are harder.
+- We wrote the descriptions ourselves.
+- Place and time are not in the test, because we have no real history yet.
+- When the right item is *not* there, Prapti still shows something similar about 8 times out of 10, and a "very strong match" about 1 time out of 4. So a match is only a suggestion. The finder's question decides.
+
+No photo matcher is right every time. Two black wallets can look the same to people too. That is why Prapti shows three matches and asks for proof.
+
+The model never saw the items it is tested on: we used 5-fold cross-validation. You can repeat the test with `python evaluation/evaluate.py`. All numbers are in [evaluation/results.json](evaluation/results.json).
+
+<details>
+<summary><b>What was wrong in the first version?</b></summary>
+
+- The old 96% number came from an unfair test: the same photo was used on both sides.
+- Photos and words were mixed with fixed weights that we had guessed. Now they are learned from examples.
+- Only the newest 20 to 50 items were searched. Now every open item is searched.
+- Alerts for new matches were never sent.
+- The privacy blur did nothing on many photos, and showed the original photo when it failed.
+- The finder also got the owner's code, so a finder could confirm a handover alone.
+- There was no limit on wrong answers, and students could give themselves the admin role.
+
+All of these are fixed, and most have a test.
+
+</details>
+
+## How the matching works
+
+```mermaid
+flowchart LR
+    LP["Owner's photo"] --> CLIP
+    LW["Owner's words"] --> CLIP
+    FP["Finder's photo"] --> CLIP
+    FW["Finder's words"] --> CLIP
+    CLIP["CLIP model<br>512 numbers each"] --> P["4 comparisons:<br>photo-photo, photo-words,<br>words-photo, words-words"]
+    P --> M["Learned weights"]
+    T["Place and time"] --> S
+    M --> S["One score,<br>0 to 1"]
+    S --> R["0.50 and more: show it<br>0.97 and more: send an alert"]
 ```
 
----
+- **The model** is [CLIP ViT-B/32, trained on LAION-2B](https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K). It turns a photo or a sentence into 512 numbers, so a photo can be compared with words. It runs on a normal CPU.
+- **The weights** for the four comparisons come from a small logistic regression: [evaluation/train_matcher.py](evaluation/train_matcher.py). There is a separate set for each case, for example when the owner has no photo.
+- **Place and time** add or remove a little. The same building helps. An item found a day *before* it was lost almost never matches. These are simple rules that we chose, not learned ones.
+- **Item type and colour** come from the photo and the words together.
 
-## 6. Setup Prerequisites
+The code is in [backend/app/ml](backend/app/ml).
 
-Before running the application on a new machine, ensure you have:
-* **Operating System**: Windows 10/11, macOS, or Linux.
-* **Python**: Version `3.10` or higher (tested on Python `3.11` and `3.13`).
-* **Node.js**: Version `18.x` or higher (tested on Node `v22`).
-* **Git**: Installed and configured on your machine.
-* **Hardware**: Standard x86 or ARM CPU. A GPU is **not** required; CLIP inference runs efficiently on CPU (~18ms per pair).
+## Privacy and safety
 
----
+| Risk | What Prapti does |
+|---|---|
+| A found ID card shows a name and a number | Faces, text, barcodes and QR codes are hidden before the photo is public |
+| The privacy step breaks | The report stops. The photo is never published without it |
+| Somebody needs the original | Only the campus desk can open it, with a link that ends after 60 seconds |
+| A stranger says "that's mine" | They must have a matching report *and* answer the question. Three tries, then the campus desk |
+| The finder closes the report alone | The code goes only to the owner |
+| A student tries the admin pages | The role is read from our own table, which students can't change |
 
-## 7. Fresh Clone Installation & Setup
+More about this, and what is still missing: [docs/privacy.md](docs/privacy.md).
 
-Open your terminal and clone the repository:
+## Run it on your computer
+
+You need [Python 3.11 or newer](https://www.python.org/downloads/), [Node.js 20.9 or newer](https://nodejs.org/) and about 3 GB of free space. **Demo mode needs no account and no keys.** Everything stays in memory and no emails are sent.
+
+**1. Get the code**
 
 ```bash
-# 1. Clone repository
 git clone https://github.com/Saket207/prapti-ai.git
 cd prapti-ai
-
-# 2. Switch to active development branch
-git checkout feature/saket
 ```
 
-### Environment Configuration (`.env`)
-Create a `.env` file in the project root directory by copying the template:
+**2. Start the server** (first terminal)
 
 ```bash
 cp .env.example .env
-```
-
-Open `.env` in your text editor and fill in the required credentials:
-
-```env
-# 1. Supabase Project Credentials
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-anon-publishable-key
-SUPABASE_SERVICE_KEY=your-service-role-secret-key
-
-# 2. Brevo Email Notification Credentials (Free plan)
-BREVO_API_KEY=xkeysib-your-brevo-api-key
-BREVO_SMTP_LOGIN=your-account-id@smtp-brevo.com
-BREVO_SMTP_PASSWORD=xsmtpsib-your-smtp-key
-SENDER_EMAIL=your-verified-email@gmail.com
-
-# 3. Environment Flags
-ENVIRONMENT=development
-DEBUG=True
-PORT=8000
-```
-
-> **Security Invariant**: Never commit `.env` to Git. It is explicitly ignored in `.gitignore`.
-
----
-
-## 8. Running the Backend Service
-
-Open a new terminal window:
-
-```bash
-# 1. Navigate to backend directory
 cd backend
-
-# 2. Create and activate a virtual environment (optional but recommended)
 python -m venv venv
-# On Windows PowerShell:
-.\venv\Scripts\Activate.ps1
-# On macOS / Linux:
-source venv/bin/activate
-
-# 3. Install Python dependencies
+venv\Scripts\activate          # Mac and Linux: source venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Start the FastAPI server with auto-reload
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn app.main:app --port 8000
 ```
 
-* **Health Check Endpoint**: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
-* **Interactive Swagger API Documentation**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+The first start downloads the model (about 600 MB) and prepares the samples. Wait until you see `Application startup complete`.
 
----
-
-## 9. Running the Frontend Application
-
-Open a second terminal window:
+**3. Start the website** (second terminal)
 
 ```bash
-# 1. Navigate to frontend directory
 cd frontend
-
-# 2. Install Node dependencies
+cp .env.example .env.local
 npm install
-
-# 3. Create frontend local environment file
-echo NEXT_PUBLIC_API_URL=http://localhost:8000 > .env.local
-
-# 4. Start the development server
 npm run dev
 ```
 
-* **Web Application Portal**: [http://localhost:3000](http://localhost:3000)
-* **Report Lost Item**: [http://localhost:3000/lost](http://localhost:3000/lost)
-* **Report Found Item**: [http://localhost:3000/found](http://localhost:3000/found)
-* **My Belongings & Claims**: [http://localhost:3000/items](http://localhost:3000/items)
-* **Campus Security Admin Dashboard**: [http://localhost:3000/admin](http://localhost:3000/admin)
+**4. Open <http://localhost:3000>** and try the whole story:
 
----
+1. At the top, choose **Ananya**. Open *I lost something*, write `blue backpack for my laptop`, choose the library and send.
+2. Choose the blue bag. The question is "What is tied to the zip?". The answer is `red ribbon`.
+3. Copy the code. Change to **Rahul**, open *My reports*, then *Confirm the handover*, and type the code.
+4. Change to **Campus desk** to see all reports and the numbers.
 
-## 10. Database Architecture & Storage Vault
+Restart the server to get fresh samples.
 
-The database is built on PostgreSQL inside Supabase, featuring 5 core tables and 2 distinct storage buckets defined in `supabase/schema.sql`:
+<details>
+<summary><b>Something doesn't work?</b></summary>
 
-1. **`profiles`**: Stores registered students, role (`student` or `admin`), and email address.
-2. **`items`**: Stores lost reports and found reports with location metadata, category, color, and `vector(512)` embeddings for text and images.
-3. **`item_secrets`**: Anti-theft secret question and answer set by finders. Row-Level Security prevents students from ever querying this table directly.
-4. **`claims`**: Manages verification attempts, attempt counter (lockout at 3), cryptographic QR handover token (`qr_token`), and status timestamps.
-5. **`status_history`**: Audit trail logging every lifecycle status change (`lost` → `found` → `matched` → `returned`).
+| You see | Do this |
+|---|---|
+| "We can't reach the server" | Is the server running? `http://localhost:8000/health` must show `"status":"ok"` |
+| The first report is slow | The model loads once. After that a report takes a few seconds on a normal laptop |
+| Port 8000 is in use | Use another port, and write it in `PUBLIC_API_URL` in `.env` and `NEXT_PUBLIC_API_URL` in `frontend/.env.local` |
+| `cp` is not known (old Windows terminal) | Use `copy` |
 
-### Dual-Bucket Image Security
-* **`originals` (Private Bucket)**: Stores original raw photographs. Non-accessible via public URLs. Only campus security administrators can request 60-second signed URLs (`GET /admin/original/{id}`).
-* **`blurred` (Public Bucket)**: Stores OpenCV-redacted photographs with faces and student ID numbers blurred. Publicly accessible by student browsers.
+</details>
 
----
+## Use real accounts and data
 
-## 11. Multimodal AI & Privacy Pipeline
+1. Make a project on [Supabase](https://supabase.com). In the SQL editor run [supabase/schema.sql](supabase/schema.sql), then [supabase/rls.sql](supabase/rls.sql).
+2. Fill in `.env`, with `DEMO_MODE=false`:
 
-### 4-Factor Composite Candidate Scoring Formula
-When a lost item is reported, open found reports are ranked using a multi-factor scoring formula:
+   | Name | What it is |
+   |---|---|
+   | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Supabase, *Settings*, *API*. The service key is secret. It belongs only on the server |
+   | `FRONTEND_URL` | The address of your website. Only this address may call the server |
+   | `PUBLIC_API_URL` | The address of the server |
+   | `BREVO_API_KEY`, `SENDER_EMAIL` | For emails, from [Brevo](https://www.brevo.com). Without them Prapti works, but sends no emails |
 
-$$\text{Composite Score} = (0.35 \times S_{\text{visual}}) + (0.35 \times S_{\text{text}}) + (0.20 \times S_{\text{location}}) + (0.10 \times S_{\text{time}})$$
+3. Fill in `frontend/.env.local`: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. Make yourself the campus desk. Create an account on the website, then in Supabase open the table `profiles` and change your `role` to `admin`.
 
-1. **Visual Score ($S_{\text{visual}}$)**: Cosine similarity between CLIP image embeddings (or cross-modal text-to-image similarity if the lost report is text-only).
-2. **Text Score ($S_{\text{text}}$)**: Cosine similarity between CLIP text embeddings of descriptions, adjusted with keyword grounding.
-3. **Location Score ($S_{\text{location}}$)**: Spatial proximity based on the 14 campus zones in `shared/campus_locations.json`. Same location = $1.0$; same campus zone = $0.70$; different zone = $0.30$.
-4. **Time Score ($S_{\text{time}}$)**: Exponential decay based on elapsed hours between reports:
-   $$S_{\text{time}} = \exp\left(-\frac{\Delta t}{72}\right)$$
-5. **Category Compatibility Gating**: Strictly prevents false matches across incompatible categories (e.g. an umbrella will never match a phone, even with high textual similarity).
-
----
-
-## 12. Cloud Deployment & Cloudflare Status
-
-### Verification Finding on Cloudflare
-A complete search of this repository confirms that **Cloudflare is NOT configured in this project**. There are no Cloudflare Workers, Pages, Tunnels, or DNS configurations.
-
-### Target Cloud Hosting Architecture (Handover to Person 3)
-1. **Backend Service**: Target is **Hugging Face Spaces** (Docker SDK).
-2. **Frontend Application**: Target is **Vercel** (`frontend/` root directory).
-3. **Database & Storage**: Already live on **Supabase Managed Cloud**.
-4. **Notifications**: Already live on **Brevo SMTP Cloud**.
-
----
-
-## 13. Verified API Contract & Examples
-
-### `POST /items/found` (Report Found Item)
-* **Content-Type**: `multipart/form-data`
-* **Form Fields**: `photo` (File), `location_id` (String), `secret_question` (String), `secret_answer` (String), `description` (Optional String), `event_time` (Optional ISO String).
-* **Sample Response (HTTP 201)**:
-```json
-{
-  "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  "kind": "found",
-  "status": "found",
-  "description": "Black leather wallet found near study desk",
-  "category": "wallet",
-  "color": "black",
-  "location_id": "central_library",
-  "event_time": "2026-10-21T02:00:00Z",
-  "blurred_image_url": "https://your-project.supabase.co/storage/v1/object/public/blurred/7c9e.../blurred.jpg",
-  "created_at": "2026-10-21T02:05:00Z"
-}
-```
-
-### `POST /claims/{id}/verify` (Answer Secret Question)
-* **Request Body**: `{"answer": "Tommy Hilfiger with blue card"}`
-* **Success Response (HTTP 200)**:
-```json
-{
-  "verified": true,
-  "qr_token": "prapti_xK9mZ8Lq2NvP4RtW0Y1U3sA7",
-  "attempts_left": null
-}
-```
-* **Failure Response (HTTP 200)**:
-```json
-{
-  "verified": false,
-  "qr_token": null,
-  "attempts_left": 2
-}
-```
-*(After 3 incorrect attempts, returns `HTTP 409 Conflict: Claim locked`).*
-
-### `POST /handover/confirm` (Complete Exchange)
-* **Request Body**: `{"qr_token": "prapti_xK9mZ8Lq2NvP4RtW0Y1U3sA7"}`
-* **Response (HTTP 200)**: `{"status": "returned"}`
-
----
-
-## 14. Testing & Verification Suite
-
-All test suites can be executed from the project root:
+**Do you have data from the first version?** The new model gives different numbers, and old and new numbers can't be compared. Run this once:
 
 ```bash
-# 1. Test Brevo Real-Time Notification Engine
-python backend/tests/test_notifications.py
+cd backend
+python -m scripts.reembed          # shows what it would do
+python -m scripts.reembed --save   # saves it
+```
 
-# 2. Test Admin Module & Role-Based Access Control
-python backend/tests/test_admin.py
+Run [supabase/rls.sql](supabase/rls.sql) again too. The old access rules were too open: a finder could read the owner's code directly from the database.
 
-# 3. Test Multimodal CLIP Embeddings & Scoring Formula
-python backend/tests/test_ml_and_matching.py
+**Where to host it:** the website runs on any Next.js host, for example Vercel with the root folder `frontend`. The server needs about 2 GB of memory for the model, so most free plans with 512 MB are too small.
 
-# 4. Run the 2,500-Pair AI Accuracy Benchmark
-python backend/tests/benchmark_accuracy.py
+## Folders
 
-# 5. Verify Next.js Production Build
-cd frontend
+```text
+prapti-ai
+├── backend
+│   ├── app
+│   │   ├── ml              the model: compare, item type and colour, privacy
+│   │   ├── routes          the API: items, matches, claims, admin
+│   │   ├── services        what happens when a report comes in
+│   │   ├── notifications   the four emails
+│   │   └── demo            demo mode: samples and a database in memory
+│   ├── scripts             update old data to the new model
+│   └── tests               21 tests
+├── frontend/src
+│   ├── app                 one folder for each page
+│   ├── components          home page parts, forms, matchboxes
+│   ├── styles              plain CSS, no UI kit
+│   └── lib                 calls to the API, sign-in, small helpers
+├── evaluation              116 items, training, test and results
+├── supabase                database tables and access rules
+├── shared                  the 14 places on campus
+└── docs                    API, privacy, video and screenshots
+```
+
+**Made with** Next.js 16, React 19 and plain CSS · FastAPI · PyTorch and Transformers · OpenCV (YuNet for faces, PP-OCR for text) · Supabase with pgvector · Brevo.
+
+The API is described in [docs/api.md](docs/api.md). With the server running you can also try it at <http://localhost:8000/docs>.
+
+## Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+
+cd ../frontend
+npm run lint
 npm run build
 ```
 
----
+The backend tests use the real model, not a fake one. They follow the full story from report to handover, and they check the rules above: three tries, the code only for the owner, hidden ID cards, and no public photo when the privacy step fails. GitHub runs them on every push.
 
-## 15. Troubleshooting & Common Pitfalls
+## What it can't do yet
 
-1. **`Brevo (525, b'5.7.1 Unauthorized IP address')`**:
-   * **Cause**: Brevo has an IP whitelist security rule active on new accounts.
-   * **Fix**: Go to Brevo Dashboard → **Settings** → **Security** → **Authorized IP addresses** (`https://app.brevo.com/settings/security/ip-whitelist`) and click **Deactivate for SMTP keys** or add your public IP.
-2. **`ModuleNotFoundError: No module named 'notifications'`**:
-   * **Cause**: Running backend scripts directly without the workspace root on `sys.path`.
-   * **Fix**: The workspace root is dynamically included in `backend/app/config.py`. Always execute commands from the repository root directory.
-3. **Images Not Loading in Frontend**:
-   * **Cause**: Supabase storage domains must be whitelisted in Next.js image configuration.
-   * **Fix**: Verified already in `frontend/next.config.ts` under `images.remotePatterns` for `*.supabase.co`.
+- The accuracy is measured on product photos. It needs a test with real lost items from the campus.
+- Demo mode is fully tested. The new version with a real Supabase project and real emails still needs a full test.
+- The privacy step can miss a face that is turned away, or very small text.
+- The finder's answer is saved as plain text. Only the server can read it, but it should be protected better.
+- Anyone with an email address can make an account. A college would want only its own addresses.
+- Reports are not deleted automatically after some months.
 
----
+## Credits
 
-## 16. Team Responsibilities & Handover Matrix
+- **Campus photos:** [dsce.edu.in](https://www.dsce.edu.in), AjZock ([Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Dayananda_Sagar_Institutions), CC0) and DSCAblr (Wikimedia Commons, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), made smaller).
+- **Item photos:** [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We cut out the background or put the items on new surfaces.
+- **Models:** CLIP by LAION, YuNet and PP-OCR from the [OpenCV Zoo](https://github.com/opencv/opencv_zoo).
+- **Fonts:** Shrikhand and Anek, from Google Fonts. **Voice in the video:** Kokoro, an open text-to-speech model.
 
-| Team Member | Original Assignment | Work Completed | Remaining Work | Dependencies | Priority |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Person 1 (Saket - Lead)** | Backend API suite, Supabase schema & RLS, CLIP multimodal engine, scoring algorithm, privacy redaction. *(Also completed Frontend UI, Admin APIs & Brevo Notifications).* | **100% Complete:** All 8 student endpoints, 4 admin endpoints, OpenCV privacy blur, CLIP embedder, 4-factor scoring, 2,500-pair benchmark, Next.js 16 frontend, and Brevo notification engine. | None for software development. Ready to assist with containerization. | Live Supabase project credentials in `.env` | **P1 (Done)** |
-| **Person 3 (DevOps & Deploy)** | Originally assigned: Admin API endpoints and notification engine. | Admin endpoints and Brevo notification engine were implemented by Person 1 to avoid blockers. | **Cloud Deployment:**<br>1. Create `backend/Dockerfile`.<br>2. Deploy backend to Hugging Face Spaces.<br>3. Populate GitHub Actions (`deploy-ai-service.yml`, `keep-awake.yml`).<br>4. Deploy frontend to Vercel. | Person 1's completed backend & frontend; Hugging Face / Vercel credentials. | **P1 (Urgent)** |
-| **Person 2 / Teammates (Data & Docs)** | Campus ground-truth evaluation dataset, technical report, ethics analysis, and presentation pitch deck. | Directory scaffolding created (`data/ground_truth.csv`, `data/seed_items.json`, `docs/technical.md`, `docs/privacy-ethics.md`, `docs/presentation/`). | 1. Populate `data/ground_truth.csv` and `data/seed_items.json` with authentic campus cases.<br>2. Complete `docs/technical.md` and `docs/privacy-ethics.md`.<br>3. Finalize presentation deck & demo script in `docs/presentation/`. | Person 1's benchmark results & API contract; campus survey data. | **P2** |
-
----
-
-## 17. Developer Handover Instructions
-
-If you are picking up this project on a fresh machine:
-1. **Clone & Checkout**: Clone the repo and switch to `feature/saket`.
-2. **Environment Variables**: Copy `.env.example` to `.env` and fill in the Supabase and Brevo credentials.
-3. **Backend Setup**: In `backend/`, install `requirements.txt` and run `python -m uvicorn app.main:app --port 8000 --reload`.
-4. **Frontend Setup**: In `frontend/`, run `npm install` and `npm run dev`.
-5. **Run Verification**: Run `python backend/tests/test_notifications.py` and `npm run build` in `frontend/`.
-6. **Pick Up Your Assigned Tasks**:
-   * If you are **Person 3**: Follow the instructions in Section 6 of [`PROJECT_STATUS.md`](file:///c:/Users/asus/OneDrive/Desktop/Prapti-ai/PROJECT_STATUS.md) to containerize the backend and deploy to Hugging Face Spaces and Vercel.
-   * If you are **Person 2**: Populate `data/ground_truth.csv` and complete the presentation deck in `docs/presentation/`.
-
----
-
-## 18. Credits & Acknowledgements
-
-* **Department**: Dayananda Sagar College of Engineering (DSCE), Bengaluru
-* **Lead Engineer**: Saket Kumar (Backend, Multimodal AI, Database, Frontend & Notifications)
-* **Core Technologies**: OpenAI CLIP, FastAPI, Next.js, Supabase, OpenCV, Brevo
+Prapti is a student project. It is not an official website of the college.

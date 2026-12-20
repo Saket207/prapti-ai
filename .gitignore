@@ -12,12 +12,15 @@ venv/
 # node
 node_modules/
 .next/
+*.tsbuildinfo
+.pytest_cache/
 
 # models and big files
 *.pt
 *.pth
 *.safetensors
 *.onnx
+!backend/app/ml/models/*.onnx
 data/raw/
 
 # os / editor
