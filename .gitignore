@@ -25,4 +25,5 @@ data/raw/
 
 # os / editor
 .DS_Store
-Thumbs.dbtour/demo.mp4
+Thumbs.db
+tour/demo.mp4

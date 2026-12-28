@@ -19,7 +19,7 @@
   <b><a href="https://cdn.jsdelivr.net/gh/Saket207/prapti-ai@redesign/docs/demo.mp4">Watch the 2 minute demo, with sound</a></b>
 </p>
 
-**[See the whole app in your browser, no setup needed](https://claude.ai/artifact/NQQH1CnqrQ5bfC3BJdmXvH)**
+**[Take the tour of the app: prapti-campus.vercel.app](https://prapti-campus.vercel.app)**
 
 **Prapti** (प्राप्ति) means "getting back" in Sanskrit.
 
